@@ -74,6 +74,34 @@ app.get('/jokebook/jokes/:category', (req, res) => {
   });
 });
 
+// Com4_2_2
+app.post('/jokebook/joke/:category', (req, res) => {
+  const { category } = req.params;
+  const { joke, response } = req.body;
+  const jokes = jokesByCategory[category];
+
+  if (!jokes) {
+    return res.status(404).json({ error: `no jokes for category ${category}` });
+  }
+
+  if (typeof joke !== 'string' || typeof response !== 'string' || !joke.trim() || !response.trim()) {
+    return res.status(400).json({ error: 'Invalid joke payload. Provide "joke" and "response".' });
+  }
+
+  const newJoke = {
+    joke: joke.trim(),
+    response: response.trim()
+  };
+
+  jokes.push(newJoke);
+
+  res.status(201).json({
+    message: `Joke added to ${category}`,
+    joke: newJoke,
+    jokes
+  });
+});
+
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
